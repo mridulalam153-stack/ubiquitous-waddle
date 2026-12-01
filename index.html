@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin: 0;
+  background: #101827;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h2 { color: #4ade80; }
+#game {
+  width: 300px;
+  height: 400px;
+  max-width: 90vw;
+  margin: auto;
+  background: #1e293b;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #4ade80;
+  border-radius: 12px;
+}
+#player {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background: #38bdf8;
+  border-radius: 8px;
+  bottom: 15px;
+  left: 135px;
+}
+#coin {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: gold;
+  border-radius: 50%;
+  top: 20px;
+  left: 100px;
+  box-shadow: 0 0 10px gold;
+}
+#score { font-size: 20px; }
+button {
+  font-size: 25px;
+  padding: 15px 25px;
+  margin: 8px;
+  border-radius: 12px;
+  border: none;
+  background: #334155;
+  color: white;
+}
+</style>
+</head>
+<body>
+
+<h2>Coin Collector</h2>
+<p id="score">Score: 0</p>
+
+<div id="game">
+  <div id="player"></div>
+  <div id="coin"></div>
+</div>
+
+<div>
+  <button id="left">⬅️</button>
+  <button id="right">➡️</button>
+</div>
+
+<script>
+const player = document.getElementById("player");
+const coin = document.getElementById("coin");
+const game = document.getElementById("game");
+const scoreText = document.getElementById("score");
+
+let x = 135;
+let coinX = 100;
+let coinY = 20;
+let score = 0;
+
+function move(dir) {
+  x += dir * 20;
+  x = Math.max(0, Math.min(game.clientWidth - 30, x));
+  player.style.left = x + "px";
+}
+
+document.getElementById("left").onclick = () => move(-1);
+document.getElementById("right").onclick = () => move(1);
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") move(-1);
+  if (e.key === "ArrowRight") move(1);
+});
+
+function newCoin() {
+  coinX = Math.random() * (game.clientWidth - 22);
+  coinY = 0;
+}
+
+function loop() {
+  coinY += 2;
+
+  if (coinY > game.clientHeight) {
+    newCoin();
+  }
+
+  coin.style.top = coinY + "px";
+  coin.style.left = coinX + "px";
+
+  if (
+    coinY > game.clientHeight - 50 &&
+    coinY < game.clientHeight - 10 &&
+    coinX < x + 30 &&
+    coinX + 22 > x
+  ) {
+    score++;
+    scoreText.textContent = "Score: " + score;
+    newCoin();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>

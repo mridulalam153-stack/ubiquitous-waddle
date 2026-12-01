@@ -1,130 +1,116 @@
-
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Coin Quest - 100 Levels</title>
 <style>
-body {
-  margin: 0;
-  background: #101827;
-  color: white;
-  font-family: Arial;
-  text-align: center;
-}
-h2 { color: #4ade80; }
-#game {
-  width: 300px;
-  height: 400px;
-  max-width: 90vw;
-  margin: auto;
-  background: #1e293b;
-  position: relative;
-  overflow: hidden;
-  border: 2px solid #4ade80;
-  border-radius: 12px;
-}
-#player {
-  position: absolute;
-  width: 30px;
-  height: 30px;
-  background: #38bdf8;
-  border-radius: 8px;
-  bottom: 15px;
-  left: 135px;
-}
-#coin {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  background: gold;
-  border-radius: 50%;
-  top: 20px;
-  left: 100px;
-  box-shadow: 0 0 10px gold;
-}
-#score { font-size: 20px; }
-button {
-  font-size: 25px;
-  padding: 15px 25px;
-  margin: 8px;
-  border-radius: 12px;
-  border: none;
-  background: #334155;
-  color: white;
-}
-</style>
-</head>
-<body>
-
-<h2>Coin Collector</h2>
-<p id="score">Score: 0</p>
-
-<div id="game">
-  <div id="player"></div>
-  <div id="coin"></div>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#f3f6ff;font-family:Arial,sans-serif;text-align:center;padding:14px}
+h1{margin:10px 0;color:#ffd166}button,select{border:0;border-radius:12px;padding:12px 16px;margin:5px;font-weight:bold;font-size:16px;background:#ffd166;color:#172033;cursor:pointer}
+.panel{background:#1d2a40;padding:16px;border-radius:18px;max-width:600px;margin:12px auto;box-shadow:0 5px 18px #0004}.hidden{display:none}
+#game{height:360px;max-width:600px;margin:12px auto;background:linear-gradient(#72c7ff,#d9f5ff 75%,#7acb73 75%);position:relative;overflow:hidden;border-radius:18px;border:3px solid #fff}
+#player{position:absolute;bottom:10px;left:50%;font-size:38px;transform:translateX(-50%);width:44px}
+.coin{position:absolute;top:0;font-size:30px}.stats{display:flex;justify-content:space-around;flex-wrap:wrap;font-weight:bold}
+.option{display:block;width:90%;max-width:350px;margin:10px auto;background:#8ecae6}
+.small{font-size:14px;color:#c5d3e7}#boardList{padding-left:0;list-style:none}#boardList li{padding:8px;border-bottom:1px solid #40506b}
+</style></head><body>
+<h1>🪙 Coin Quest</h1>
+<div class="panel" id="menu">
+<p>100 levels • collect coins • solve a new riddle • unlock characters</p>
+<label>Language: <select id="lang" onchange="setLang()"><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="ar">العربية</option><option value="pt">Português</option></select></label>
+<div class="stats"><span>Level: <b id="mlevel">1</b></span><span>Coins: <b id="mcoins">0</b></span><span>Skin: <b id="mskin">🙂</b></span></div>
+<button onclick="startGame()">▶ Start Game</button><button onclick="openShop()">🛒 Shop</button><button onclick="showBoard()">🏆 Leaderboard</button>
+<p class="small">Move with ← → keys or the buttons.</p><button onclick="move(-1)">⬅</button><button onclick="move(1)">➡</button>
 </div>
-
-<div>
-  <button id="left">⬅️</button>
-  <button id="right">➡️</button>
-</div>
-
+<div class="panel hidden" id="gameScreen"><div class="stats"><span>Level <b id="level">1</b>/100</span><span>Score <b id="score">0</b>/<b id="target">10</b></span><span>Speed <b id="speedText">1.0x</b></span></div>
+<div id="game"><div id="player">🙂</div></div><button onclick="move(-1)">⬅</button><button onclick="move(1)">➡</button><button onclick="pauseGame()">Menu</button></div>
+<div class="panel hidden" id="quiz"><h2>🧠 Riddle!</h2><p id="question"></p><div id="options"></div><p id="quizMsg"></p></div>
+<div class="panel hidden" id="shop"><h2>🛒 Character Shop</h2><p>Coins: <b id="shopCoins"></b></p><div id="shopItems"></div><button onclick="showMenu()">Back</button></div>
+<div class="panel hidden" id="gameOver"><h2>💥 Game Over!</h2><p>You missed a coin. Your run is over.</p><button onclick="startGame()">Retry Level</button><button onclick="showMenu()">Menu</button></div>
+<div class="panel hidden" id="board"><h2>🏆 Local Leaderboard</h2><p class="small">Scores saved on this device/browser.</p><ol id="boardList"></ol><p id="weekly"></p><button onclick="showMenu()">Back</button></div>
 <script>
-const player = document.getElementById("player");
-const coin = document.getElementById("coin");
-const game = document.getElementById("game");
-const scoreText = document.getElementById("score");
-
-let x = 135;
-let coinX = 100;
-let coinY = 20;
-let score = 0;
-
-function move(dir) {
-  x += dir * 20;
-  x = Math.max(0, Math.min(game.clientWidth - 30, x));
-  player.style.left = x + "px";
-}
-
-document.getElementById("left").onclick = () => move(-1);
-document.getElementById("right").onclick = () => move(1);
-
-document.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft") move(-1);
-  if (e.key === "ArrowRight") move(1);
-});
-
-function newCoin() {
-  coinX = Math.random() * (game.clientWidth - 22);
-  coinY = 0;
-}
-
-function loop() {
-  coinY += 2;
-
-  if (coinY > game.clientHeight) {
-    newCoin();
-  }
-
-  coin.style.top = coinY + "px";
-  coin.style.left = coinX + "px";
-
-  if (
-    coinY > game.clientHeight - 50 &&
-    coinY < game.clientHeight - 10 &&
-    coinX < x + 30 &&
-    coinX + 22 > x
-  ) {
-    score++;
-    scoreText.textContent = "Score: " + score;
-    newCoin();
-  }
-
-  requestAnimationFrame(loop);
-}
-
-loop();
-</script>
-
-</body>
-</html>
+const $=id=>document.getElementById(id);
+let level=1,score=0,totalCoins=0,skin="🙂",speed=1,running=false,x=0,coins=[],timer=null,lang="en",owned=["🙂"],best=0;
+const skins=[["🙂",0],["🥔",100],["👽",150],["🐔",200],["🥷",250],["👑",300],["🤖",350],["🤡",400],["🐸",450],["🦊",500],["🐼",550],["🐙",600],["🦄",650],["🦖",700],["🧛",750],["🧙",800],["🧟",850],["🐵",900],["🦋",950],["🐳",1000],["🦉",1100],["🦀",1200],["🧸",1300],["🐲",1400],["🍕",1500]];
+const T={en:{start:"Start Game",next:"Next Level",correct:"Correct! +20 coins",wrong:"Not quite! +5 coins for trying",complete:"Level complete!",menu:"Menu",buy:"Buy",use:"Use",used:"Selected",owned:"Owned",locked:"Locked",quiz:"Riddle!",level:"Level",coins:"Coins",speed:"Speed",target:"Target",weekly:"Weekly Top 3 (local device):",ranks:"No scores yet."},
+bn:{start:"খেলা শুরু",next:"পরের লেভেল",correct:"সঠিক! +20 কয়েন",wrong:"ভুল! চেষ্টা করার জন্য +5 কয়েন",complete:"লেভেল শেষ!",menu:"মেনু",buy:"কিনুন",use:"ব্যবহার",used:"নির্বাচিত",owned:"কেনা হয়েছে",locked:"বন্ধ",quiz:"ধাঁধা!",level:"লেভেল",coins:"কয়েন",speed:"গতি",target:"লক্ষ্য",weekly:"সাপ্তাহিক Top 3 (এই ডিভাইসে):",ranks:"এখনো স্কোর নেই।"},
+hi:{start:"खेल शुरू",next:"अगला स्तर",correct:"सही! +20 सिक्के",wrong:"गलत! कोशिश के लिए +5",complete:"स्तर पूरा!",menu:"मेन्यू",buy:"खरीदें",use:"इस्तेमाल",used:"चयनित",owned:"खरीदा",locked:"बंद",quiz:"पहेली!",level:"स्तर",coins:"सिक्के",speed:"गति",target:"लक्ष्य",weekly:"साप्ताहिक Top 3 (इस डिवाइस पर):",ranks:"अभी स्कोर नहीं।"},
+es:{start:"Iniciar",next:"Siguiente nivel",correct:"¡Correcto! +20 monedas",wrong:"Incorrecto: +5 por intentar",complete:"¡Nivel completado!",menu:"Menú",buy:"Comprar",use:"Usar",used:"Elegido",owned:"Comprado",locked:"Bloqueado",quiz:"¡Acertijo!",level:"Nivel",coins:"Monedas",speed:"Velocidad",target:"Objetivo",weekly:"Top 3 semanal (local):",ranks:"Sin puntuaciones."},
+fr:{start:"Commencer",next:"Niveau suivant",correct:"Correct ! +20 pièces",wrong:"Raté ! +5 pour essayer",complete:"Niveau terminé !",menu:"Menu",buy:"Acheter",use:"Utiliser",used:"Choisi",owned:"Possédé",locked:"Verrouillé",quiz:"Énigme !",level:"Niveau",coins:"Pièces",speed:"Vitesse",target:"Objectif",weekly:"Top 3 hebdomadaire (local):",ranks:"Pas de scores."},
+ar:{start:"ابدأ",next:"المستوى التالي",correct:"صحيح! +20",wrong:"خطأ! +5 للمحاولة",complete:"اكتمل المستوى!",menu:"القائمة",buy:"شراء",use:"استخدام",used:"مختار",owned:"مملوك",locked:"مغلق",quiz:"لغز!",level:"مستوى",coins:"عملات",speed:"السرعة",target:"الهدف",weekly:"أفضل 3 أسبوعياً (محلي):",ranks:"لا توجد نتائج."},
+pt:{start:"Começar",next:"Próximo nível",correct:"Correto! +20 moedas",wrong:"Errado! +5 pela tentativa",complete:"Nível concluído!",menu:"Menu",buy:"Comprar",use:"Usar",used:"Selecionado",owned:"Comprado",locked:"Bloqueado",quiz:"Enigma!",level:"Nível",coins:"Moedas",speed:"Velocidade",target:"Meta",weekly:"Top 3 semanal (local):",ranks:"Sem pontuação."}};
+const riddles=[
+["What has keys but cannot open locks?","A piano","A map","A door",0],["What has a face and two hands but no arms?","A clock","A robot","A doll",0],
+["What gets wetter as it dries?","A towel","A sponge","Rain",0],["What has one eye but cannot see?","A needle","A potato","A camera",0],
+["What has a neck but no head?","A bottle","A snake","A shirt",0],["What goes up but never comes down?","Your age","A balloon","Smoke",0],
+["What has many teeth but cannot bite?","A comb","A shark","A zipper",0],["What can travel around the world while staying in a corner?","A stamp","A globe","A mouse",0],
+["What has legs but doesn't walk?","A table","A dog","A runner",0],["What has words but never speaks?","A book","A radio","A parrot",0],
+["What is full of holes but holds water?","A sponge","A net","A bucket",0],["What has a ring but no finger?","A telephone","A tree","A bell",0],
+["What can you catch but not throw?","A cold","A ball","A fish",0],["What begins with T, ends with T, and has T inside?","A teapot","A tent","A ticket",0],
+["What has four wheels and flies?","A garbage truck","A plane","A bicycle",0],["What is always in front of you but cannot be seen?","The future","Your nose","A wall",0],
+["What has cities but no houses?","A map","A book","A country",0],["What can fill a room but takes no space?","Light","Air","Sound",0],
+["What has branches but no leaves?","A bank","A tree","A river",0],["What runs but never walks?","A river","A clock","A dog",0],
+["What has an end but no beginning?","A stick","A circle","A road",0],["What is black and white and read all over?","A newspaper","A panda","A chessboard",0],
+["What has 13 hearts but no organs?","A deck of cards","A rose","A clock",0],["What goes through towns but never moves?","A road","A train","A river",0],
+["What can be broken without touching it?","A promise","A glass","A toy",0],["What has a bottom at the top?","Your legs","A mountain","A bottle",0],
+["What has ears but cannot hear?","Corn","A rabbit","A radio",0],["What has a head and tail but no body?","A coin","A snake","A kite",0],
+["What has an eye at the end but cannot see?","A needle","A storm","A fish",0],["What is easy to lift but hard to throw?","A feather","A rock","A chair",0],
+["What has a bark but no bite?","A tree","A dog","A seal",0],["What disappears when you say its name?","Silence","Echo","Shadow",0],
+["What has a thumb and four fingers but isn't alive?","A glove","A hand","A mitten",0],["What has a spine but no bones?","A book","A fish","A tree",0],
+["What is made of water but dies in water?","Ice","A cloud","A snowman",0],["What has a bed but never sleeps?","A river","A hotel","A cat",0],
+["What is always coming but never arrives?","Tomorrow","A bus","A letter",0],["What can you hold without touching?","Your breath","A cup","A book",0],
+["What has many rings but no jewelry?","A tree","A phone","A planet",0],["What is cut but never hurt?","A deck of cards","A cake","Paper",0],
+["What has a tongue but cannot talk?","A shoe","A snake","A bell",0],["What has a crown but isn't a king?","A pineapple","A prince","A hat",0],
+["What has a lot of space but no room?","A keyboard","A house","A planet",0],["What can you see once in a minute, twice in a moment, but never in a thousand years?","The letter M","The moon","A clock",0],
+["What has no life but can die?","A battery","A plant","A candle",0],["What has a shell but isn't a turtle?","An egg","A nut","A snail",0],
+["What can fly without wings?","Time","A kite","A bird",0],["What has a heart that doesn't beat?","An artichoke","A person","A clock",0],
+["What has a mouth but never eats?","A river","A person","A cave",0],["What is lighter than air but a hundred people cannot lift?","A bubble","A feather","A balloon",0],
+["What has five letters and becomes shorter when you add two letters?","Short","Small","Light",0],["What has a key but no lock?","A keyboard","A piano","A map",0],
+["What has no beginning, end, or middle?","A circle","A ring","A loop",0],["What is always old and sometimes new?","A history book","A phone","A shoe",0],
+["What is orange and sounds like a parrot?","A carrot","An orange","A bird",0],["What has a lot of stories but no words?","A building","A book","A tree",0],
+["What can be measured but has no length?","Temperature","Time","Weight",0],["What goes up and down but stays in one place?","Stairs","An elevator","A yo-yo",0],
+["What has a lock but no door?","Hair","A river","A suitcase",0],["What can you make that nobody can see?","Noise","A drawing","A cake",0],
+["What has a foot but no leg?","A ruler","A shoe","A mountain",0],["What is found in the middle of nowhere?","The letter H","A desert","A lake",0],
+["What has a tail and flies?","A kite","A bird","A plane",0],["What has a head but no brain?","A cabbage","A person","A coin",0],
+["What is always moving but never leaves its place?","A clock hand","A river","A car",0],["What has a hole in the middle but is solid?","A donut","A ring","A wheel",0],
+["What has a lot of eyes but cannot see?","A potato","A spider","A fish",0],["What is yours but others use more?","Your name","Your phone","Your chair",0],
+["What can go up a chimney down but not down a chimney up?","An umbrella","Smoke","A bird",0],["What has a head, foot and four legs?","A bed","A dog","A chair",0],
+["What is as big as an elephant but weighs nothing?","An elephant's shadow","A balloon","A cloud",0],["What is always running in a kitchen?","A refrigerator","Water","A chef",0],
+["What can be served but not eaten?","A tennis ball","Soup","A plate",0],["What has a lot of keys and space but no locks or rooms?","A keyboard","A piano","A map",0],
+["What is a room you can never enter?","Mushroom","Bedroom","Classroom",0],["What is the last thing you take off before bed?","Your feet from the floor","Your shoes","Your coat",0],
+["What can you keep after giving it to someone?","Your word","A gift","A book",0],["What has a single letter and starts and ends with E?","Envelope","Email","Eye",0],
+["What has no wings but can soar?","Your imagination","A plane","A bird",0],["What is always hungry and must be fed?","Fire","A pet","A plant",0],
+["What has a lot of weight but is not heavy?","A word","A stone","A bag",0],["What is at the end of a rainbow?","The letter W","A pot","A cloud",0],
+["What can be cracked, made, told and played?","A joke","A game","An egg",0],["What has a lot of teeth but eats nothing?","A saw","A comb","A zipper",0],
+["What goes from Z to A?","The alphabet backwards","A zebra","A zip",0],["What is always in a glass but never liquid?","A reflection","Ice","A cup",0],
+["What has a nose but no face?","A plane","A dog","A person",0],["What has a lot of keys but no music?","A keyboard","A piano","A car",0],
+["What can you hear but not touch or see?","A sound","A shadow","A cloud",0],["What is never used until broken?","An egg","A pencil","A window",0],
+["What is the only thing you can make in the dark?","A shadow","A noise","A light",0],["What has a lot of water but no fish?","A water bottle","A desert","A cloud",0],
+["What has a face but no eyes?","A mask","A clock","A person",0],["What is a word that is spelled wrong in every dictionary?","Wrong","Incorrect","Mistake",0],
+["What has two banks but no money?","A river","A lake","A pond",0],["What can you put in a pocket that keeps it empty?","A hole","A key","A coin",0],
+["What is the beginning of eternity, the end of time and space?","The letter E","A clock","A universe",0],["What is always right but never correct?","A direction","A clock","A ruler",0],
+["What has a lot of faces but no expressions?","Dice","A mirror","A mask",0],["What is the one thing everyone has but cannot lose?","Their shadow (in light)","Their name","Their age",0],
+["What is made to be used but never used itself?","A tool","A chair","A phone",0],["What has a lot of letters but no post?","The alphabet","A mailbox","A book",0],
+["What is a bridge you cannot cross?","The bridge of your nose","A rainbow","A road",0],["What can be seen in water but never gets wet?","A reflection","A fish","A boat",0],
+["What is always changing but stays the same?","A calendar","A river","A cloud",0],["What has a lot of buttons but no clothes?","A remote","A shirt","A coat",0],
+["What has no fingers but can point?","A compass","A hand","A map",0],["What can you count but not touch?","Stars","Coins","Books",0]];
+// Shuffle each riddle's answer choices once, preserving its correct answer.
+function shuffledRiddle(i){let r=riddles[i%riddles.length],arr=[r[1],r[2],r[3]],correct=arr[r[4]];for(let j=arr.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[arr[j],arr[k]]=[arr[k],arr[j]];}return {q:r[0],a:arr,correct};}
+let currentR=null;
+function load(){let s=JSON.parse(localStorage.getItem("cqsave")||"{}");level=s.level||1;totalCoins=s.coins||0;skin=s.skin||"🙂";owned=s.owned||["🙂"];best=s.best||0;lang=s.lang||"en";$("lang").value=lang;refresh();}
+function save(){localStorage.setItem("cqsave",JSON.stringify({level,coins:totalCoins,skin,owned,best,lang}));}
+function refresh(){$("mlevel").textContent=level;$("mcoins").textContent=totalCoins;$("mskin").textContent=skin;$("player").textContent=skin;$("shopCoins").textContent=totalCoins;setLang();}
+function setLang(){lang=$("lang").value||lang;let t=T[lang]||T.en; $("mlevel").textContent=level;$("mcoins").textContent=totalCoins;$("mskin").textContent=skin;save();}
+function hideAll(){["menu","gameScreen","quiz","shop","board","gameOver"].forEach(id=>$(id).classList.add("hidden"));}
+function showMenu(){running=false;if(timer){clearInterval(timer);timer=null;}hideAll();$("menu").classList.remove("hidden");refresh();}
+function pauseGame(){showMenu();}
+function startGame(){hideAll();$("gameScreen").classList.remove("hidden");running=true;score=0;speed=1+(level-1)*.2;x=($("game").clientWidth-44)/2;$("player").style.left=x+"px";coins=[];$("score").textContent=score;$("target").textContent=level*10;$("level").textContent=level;$("speedText").textContent=speed.toFixed(1)+"x";if(timer)clearInterval(timer);timer=setInterval(tick,35);}
+function move(dir){if(!running){return;}x+=dir*24;x=Math.max(0,Math.min($("game").clientWidth-44,x));$("player").style.left=x+"px";}
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);});
+function tick(){if(!running)return;if(Math.random()<.035*speed){let c=document.createElement("div");c.className="coin";c.textContent="🪙";c.style.left=Math.random()*($("game").clientWidth-30)+"px";$("game").appendChild(c);coins.push(c);}coins.forEach((c,i)=>{let y=(parseFloat(c.style.top)||0)+2.3*speed;c.style.top=y+"px";let p=$("player").getBoundingClientRect(),r=c.getBoundingClientRect();if(r.bottom>=p.top&&r.left<p.right&&r.right>p.left){score++;totalCoins++;speed+=.2;$("score").textContent=score;$("speedText").textContent=speed.toFixed(1)+"x";c.remove();coins[i]=null;}else if(y>$"game").clientHeight){c.remove();coins[i]=null;gameOver();return;}});coins=coins.filter(Boolean);if(score>=level*10)finishLevel();}
+function gameOver(){running=false;if(timer){clearInterval(timer);timer=null;}coins.forEach(c=>c.remove());coins=[];hideAll();$("gameOver").classList.remove("hidden");}
+function finishLevel(){running=false;clearInterval(timer);timer=null;coins.forEach(c=>c.remove());coins=[];let completedLevel=level;let reward=50+level*20;totalCoins+=reward;level=Math.min(100,level+1);best=Math.max(best,score);save();currentR=shuffledRiddle(completedLevel-1);hideAll();$("quiz").classList.remove("hidden");$("question").textContent=currentR.q;$("options").innerHTML="";currentR.a.forEach((a,i)=>{let b=document.createElement("button");b.className="option";b.textContent=a;b.onclick=()=>answer(i);$("options").appendChild(b);});$("quizMsg").textContent="Level reward: "+reward+" coins";}
+function answer(i){let t=T[lang]||T.en,msg=i===currentR.a.indexOf(currentR.correct)?t.correct:t.wrong;if(i===currentR.a.indexOf(currentR.correct))totalCoins+=20;else totalCoins+=5;save();$("quizMsg").textContent=msg+" • "+t.complete+" "+(level>=100?"All levels complete!":t.next);let b=document.createElement("button");b.textContent=level>=100?"Replay Level 100":t.next;b.onclick=()=>{if(level>=100)level=100;save();startGame();};$("options").innerHTML="";$("options").appendChild(b);}
+function openShop(){hideAll();$("shop").classList.remove("hidden");renderShop();}
+function renderShop(){let t=T[lang]||T.en;$("shopCoins").textContent=totalCoins;$("shopItems").innerHTML="";skins.forEach(([s,cost])=>{let d=document.createElement("div");d.className="panel";d.innerHTML="<h3>"+s+"</h3><p>"+cost+" coins</p>";let b=document.createElement("button");if(owned.includes(s)){b.textContent=skin===s?t.used:t.use;b.onclick=()=>{skin=s;save();refresh();renderShop();};}else{b.textContent=t.buy;b.disabled=totalCoins<cost;b.onclick=()=>{if(totalCoins>=cost){totalCoins-=cost;owned.push(s);save();renderShop();refresh();}};}d.appendChild(b);$("shopItems").appendChild(d);});}
+function weekKey(){let d=new Date(),start=new Date(d.getFullYear(),0,1),week=Math.ceil((((d-start)/86400000)+start.getDay()+1)/7);return d.getFullYear()+"-W"+week;}
+function showBoard(){hideAll();$("board").classList.remove("hidden");let records=JSON.parse(localStorage.getItem("cqboard")||"[]");records.push({name:"You",score:best,week:weekKey()});records=records.filter(r=>r.week===weekKey()).sort((a,b)=>b.score-a.score).slice(0,10);localStorage.setItem("cqboard",JSON.stringify(records));$("boardList").innerHTML=records.map((r,i)=>"<li>"+(i+1)+". "+r.name+" — "+r.score+"</li>").join("")||"<li>No scores yet</li>";$("weekly").textContent=(T[lang]||T.en).weekly+" Top 3 receive exclusive characters (demo/local ranking): 🏅🥈🥉";}
+load();showMenu();
+</script></body></html>

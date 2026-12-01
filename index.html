@@ -68,9 +68,80 @@ function load(){try{let d=JSON.parse(localStorage.getItem('coinQuestSave')||'{}'
 function refresh(){ $('mlevel').textContent=level;$('mcoins').textContent=totalCoins;$('mskin').textContent=skin;$('player').textContent=skin;$('shopCoins').textContent=totalCoins;save();}
 function hideAll(){['menu','gameScreen','quiz','shop','gameOver','board'].forEach(id=>$(id).classList.add('hidden'));}
 function showMenu(){running=false;if(timer){clearInterval(timer);timer=null;}hideAll();$('menu').classList.remove('hidden');refresh();}
-function startGame(){hideAll();$('gameScreen').classList.remove('hidden');running=true;score=0;speed=1+(level-1)*.2;x=Math.max(0,($('game').clientWidth-44)/2);$('player').style.left=x+'px';coins=[];coinWait=18;$('score').textContent=score;$('target').textContent=level*10;$('level').textContent=level;$('speedText').textContent=speed.toFixed(1)+'x';$('player').textContent=skin;if(timer)clearInterval(timer);timer=setInterval(tick,35);}
+function startGame(){
+ hideAll();
+ $('gameScreen').classList.remove('hidden');
+
+ if(timer) clearInterval(timer);
+
+ coins.forEach(c=>c.remove());
+ coins=[];
+ running=true;
+ score=0;
+ speed=1+(level-1)*.2;
+ x=Math.max(0,($('game').clientWidth-44)/2);
+
+ $('player').style.left=x+'px';
+ coinWait=18;
+ $('score').textContent=score;
+ $('target').textContent=level*10;
+ $('level').textContent=level;
+ $('speedText').textContent=speed.toFixed(1)+'x';
+ $('player').textContent=skin;
+
+ timer=setInterval(tick,35);
+}
 function move(dir){if(!running)return;x+=dir*24;x=Math.max(0,Math.min($('game').clientWidth-44,x));$('player').style.left=x+'px';}
-function tick(){if(!running)return;const gameBox=$('game');if(coins.length===0){if(coinWait>0)coinWait--;else{let c=document.createElement('div');c.className='coin';c.textContent='🪙';c.style.left=Math.random()*Math.max(1,gameBox.clientWidth-30)+'px';c.style.top='0px';gameBox.appendChild(c);coins.push(c);}}let p=$('player').getBoundingClientRect();for(let i=coins.length-1;i>=0;i--){let c=coins[i],y=(parseFloat(c.style.top)||0)+2.3*speed;c.style.top=y+'px';let r=c.getBoundingClientRect();if(r.bottom>=p.top&&r.left<p.right&&r.right>p.left){score++;totalCoins++;speed+=.2;$('score').textContent=score;$('speedText').textContent=speed.toFixed(1)+'x';c.remove();coins.splice(i,1);coinWait=12;}else if(y>=gameBox.clientHeight-c.offsetHeight){gameOver();return;}{gameOver();return;}}if(score>=level*10)finishLevel();}
+function tick(){
+ if(!running)return;
+
+ const gameBox=$('game');
+
+ if(coins.length===0){
+  if(coinWait>0){
+   coinWait--;
+  }else{
+   let c=document.createElement('div');
+   c.className='coin';
+   c.textContent='🪙';
+   c.style.left=Math.random()*Math.max(1,gameBox.clientWidth-30)+'px';
+   c.style.top='0px';
+   gameBox.appendChild(c);
+   coins.push(c);
+  }
+ }
+
+ let p=$('player').getBoundingClientRect();
+
+ for(let i=coins.length-1;i>=0;i--){
+  let c=coins[i];
+  let y=(parseFloat(c.style.top)||0)+2.3*speed;
+  c.style.top=y+'px';
+
+  let r=c.getBoundingClientRect();
+
+  if(r.bottom>=p.top&&r.left<p.right&&r.right>p.left){
+   score++;
+   totalCoins++;
+   speed+=.2;
+
+   $('score').textContent=score;
+   $('speedText').textContent=speed.toFixed(1)+'x';
+
+   c.remove();
+   coins.splice(i,1);
+   coinWait=12;
+  }
+  else if(y+c.offsetHeight>=gameBox.clientHeight){
+   gameOver();
+   return;
+  }
+ }
+
+ if(score>=level*10){
+  finishLevel();
+ }
+ }
 function cleanCoins(){coins.forEach(c=>c.remove());coins=[];}
 function gameOver(){running=false;if(timer){clearInterval(timer);timer=null;}cleanCoins();hideAll();$('gameOver').classList.remove('hidden');}
 function finishLevel(){running=false;if(timer){clearInterval(timer);timer=null;}cleanCoins();let completed=level,reward=50+completed*20;totalCoins+=reward;best=Math.max(best,completed);level=Math.min(100,completed+1);save();showRiddle(completed-1);}

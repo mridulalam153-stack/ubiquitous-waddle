@@ -1,807 +1,313 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Coin Quest</title>
+<meta name="claude:search" content="Coin Quest is a falling-coin catcher game with 100 levels. Move a basket to catch coins, answer a unique math quiz after every level, and buy new basket skins in the shop. Supports seven languages and has a colorful arcade look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
+:root{--bg:#eef2fb;--fg:#14213d;--card:#fff;--line:#b8c4dc;--acc:#ffb703;--accfg:#14213d;--cv:#dbe7ff;--bad:#d62839;--ok:#1b9e4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101827;--fg:#fff;--card:#253650;--line:#526a87;--acc:#ffd43b;--accfg:#101827;--cv:#182c46;--bad:#ff6b6b;--ok:#55ef75}}
+:root[data-theme="dark"]{--bg:#101827;--fg:#fff;--card:#253650;--line:#526a87;--acc:#ffd43b;--accfg:#101827;--cv:#182c46;--bad:#ff6b6b;--ok:#55ef75}
 *{box-sizing:border-box}
-body{
- margin:0;background:#101827;color:white;font-family:Arial,sans-serif;
- text-align:center;overflow:hidden
-}
-h1{margin:12px 0;color:#ffd54a}
-#top{
- display:flex;justify-content:center;flex-wrap:wrap;gap:10px;
- padding:8px
-}
-.stat{
- background:#23334c;border-radius:10px;padding:8px 14px
-}
-button,select{
- border:none;border-radius:10px;padding:12px;
- font-size:16px;font-weight:bold;cursor:pointer
-}
-button{background:#ffca28;color:#182235}
-button:active{transform:scale(.96)}
-select{background:white;color:#111}
-#game{
- display:block;background:#182c46;border:2px solid #526a87;
- margin:0 auto;width:min(96vw,480px);height:480px;
- max-height:60vh
-}
-#controls{
- width:min(96vw,480px);margin:10px auto;
- display:flex;gap:12px
-}
-.controlBtn{
- flex:1;height:75px;font-size:28px;
- background:#344e70;color:white;
- border:2px solid #607d9e;
- user-select:none;touch-action:none
-}
-#panel{
- position:fixed;inset:0;background:rgba(0,0,0,.85);
- display:flex;align-items:center;justify-content:center;
- padding:15px;z-index:10
-}
-#box{
- background:#23334c;padding:24px;border-radius:20px;
- width:min(95vw,400px);max-height:90vh;overflow:auto
-}
-.hidden{display:none!important}
-#quizOptions button{
- display:block;width:100%;margin:8px 0;
- background:#e4edf7;color:#14243b
-}
-#feedback{margin:15px 0;font-size:19px;font-weight:bold}
-#shopItems button{display:block;width:100%;margin:8px 0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Arial,sans-serif;text-align:center;padding:10px;min-height:100%}
+h1{color:var(--acc);margin:8px;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+button,select{font:inherit}
+button{background:var(--acc);color:var(--accfg);border:0;border-radius:10px;padding:12px 18px;font-size:17px;font-weight:bold;margin:5px;cursor:pointer}
+button:active{transform:scale(.97)}
+select{padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
+#top{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:6px}
+#stats{font-weight:bold}
+.box{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:14px;width:min(95vw,480px);margin:10px auto}
+.box button{display:block;width:90%;margin:8px auto}
+#entry button{display:inline-block;width:auto}
+#game{display:block;background:var(--cv);border:2px solid var(--line);border-radius:12px;margin:8px auto;width:min(95vw,480px);height:auto;aspect-ratio:1/1;touch-action:none}
+#controls{display:flex;width:min(95vw,480px);margin:8px auto;gap:12px}
+.cb{flex:1;height:70px;margin:0;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+#msg{color:var(--acc);font-size:18px;font-weight:bold;min-height:26px;margin:6px}
+#qres{font-weight:bold;min-height:24px}
+.hide{display:none}
 </style>
 </head>
 <body>
-
-<h1>🪙 Coin Quest</h1>
-
+<h1>🪙 COIN QUEST</h1>
 <div id="top">
- <div class="stat" id="levelText">Level: 1</div>
- <div class="stat" id="scoreText">Score: 0</div>
- <div class="stat" id="targetText">Target: 12</div>
- <div class="stat" id="walletText">Wallet: 0</div>
- <select id="language" onchange="changeLanguage()">
-  <option value="en">English</option>
-  <option value="bn">বাংলা</option>
-  <option value="hi">Hindi</option>
-  <option value="es">Español</option>
-  <option value="fr">Français</option>
-  <option value="ar">العربية</option>
-  <option value="ja">日本語</option>
- </select>
+ <span id="stats"></span>
+ <button id="shopTop" style="padding:8px 12px;margin:0;font-size:15px"></button>
+ <select id="lang"></select>
 </div>
 
+<div id="entry" class="box">
+ <h2 id="welcome"></h2>
+ <p id="catch"></p>
+ <button id="startBtn"></button>
+ <button id="contBtn" class="hide"></button>
+</div>
+
+<div id="msg"></div>
 <canvas id="game" width="480" height="480"></canvas>
-
 <div id="controls">
- <button class="controlBtn" id="leftBtn">⬅</button>
- <button class="controlBtn" id="rightBtn">➡</button>
+ <button class="cb" id="left">◀</button>
+ <button class="cb" id="right">▶</button>
 </div>
 
-<div style="display:flex;justify-content:center;gap:10px;margin:8px">
- <button onclick="startGame()">Start / Restart</button>
- <button onclick="openShop()">🛒 Shop</button>
+<div id="quizBox" class="box hide">
+ <h2 id="quizTitle"></h2>
+ <p id="question" style="font-size:22px;font-weight:bold"></p>
+ <div id="answers"></div>
+ <p id="qres"></p>
+ <button id="nextBtn" class="hide"></button>
 </div>
 
-<div id="panel" class="hidden">
- <div id="box">
-  <h2 id="panelTitle"></h2>
-  <div id="panelContent"></div>
- </div>
+<div id="shopBox" class="box hide">
+ <h2 id="shopTitle"></h2>
+ <p id="wallet"></p>
+ <p id="shopMsg" style="color:var(--bad);min-height:20px;margin:4px"></p>
+ <div id="shopItems"></div>
+ <button id="closeBtn"></button>
 </div>
 
 <script>
 "use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("game"),ctx=canvas.getContext("2d");
+const MAXLV=100;
 
-/* =========================
-   LANGUAGE
-========================= */
-
-const translations={
- en:{
-  level:"Level",score:"Score",target:"Target",wallet:"Wallet",
-  start:"Start Game",shop:"Shop",gameover:"Game Over!",
-  missed:"You missed a coin!",restart:"Restart",
-  quiz:"Level Quiz",correct:"Correct Answer!",
-  wrong:"Wrong Answer!",answer:"Correct Answer:",
-  reward:"Reward: +5 Coins",next:"Next Level",
-  final:"Congratulations! You completed all 100 levels!",
-  buy:"Buy",owned:"Owned",selected:"Selected",
-  insufficient:"Not enough coins!",close:"Close",
-  quizintro:"Answer correctly to earn 5 bonus coins!",
-  skins:"Basket Skins"
- },
- bn:{
-  level:"লেভেল",score:"স্কোর",target:"লক্ষ্য",wallet:"কয়েন",
-  start:"গেম শুরু",shop:"শপ",gameover:"গেম শেষ!",
-  missed:"একটি Coin ধরতে পারোনি!",
-  restart:"আবার খেলো",quiz:"লেভেলের কুইজ",
-  correct:"সঠিক উত্তর!",
-  wrong:"ভুল উত্তর!",answer:"সঠিক উত্তর:",
-  reward:"Reward: +5 Coins",next:"পরবর্তী লেভেল",
-  final:"অভিনন্দন! ১০০টি লেভেল সম্পূর্ণ!",
-  buy:"কিনো",owned:"কেনা হয়েছে",selected:"নির্বাচিত",
-  insufficient:"পর্যাপ্ত Coin নেই!",close:"বন্ধ",
-  quizintro:"সঠিক উত্তর দিয়ে ৫টি Bonus Coin পাও!",
-  skins:"Basket Skin"
- },
- hi:{
-  level:"स्तर",score:"स्कोर",target:"लक्ष्य",wallet:"कॉइन",
-  start:"गेम शुरू",shop:"शॉप",gameover:"गेम समाप्त!",
-  missed:"तुम एक कॉइन नहीं पकड़ पाए!",
-  restart:"फिर से खेलें",quiz:"स्तर क्विज़",
-  correct:"सही जवाब!",wrong:"गलत जवाब!",
-  answer:"सही जवाब:",reward:"Reward: +5 Coins",
-  next:"अगला स्तर",final:"बधाई! सभी 100 स्तर पूरे!",
-  buy:"खरीदें",owned:"खरीदा गया",selected:"चयनित",
-  insufficient:"पर्याप्त कॉइन नहीं!",close:"बंद करें",
-  quizintro:"सही जवाब देकर 5 बोनस कॉइन कमाएं!",
-  skins:"Basket Skin"
- },
- es:{
-  level:"Nivel",score:"Puntuación",target:"Objetivo",wallet:"Monedas",
-  start:"Iniciar",shop:"Tienda",gameover:"¡Juego terminado!",
-  missed:"¡Perdiste una moneda!",restart:"Reiniciar",
-  quiz:"Quiz del nivel",correct:"¡Respuesta correcta!",
-  wrong:"¡Respuesta incorrecta!",answer:"Respuesta correcta:",
-  reward:"Reward: +5 Coins",next:"Siguiente nivel",
-  final:"¡Felicidades! Completaste los 100 niveles!",
-  buy:"Comprar",owned:"Comprado",selected:"Seleccionado",
-  insufficient:"¡No tienes suficientes monedas!",close:"Cerrar",
-  quizintro:"¡Responde correctamente para ganar 5 monedas!",
-  skins:"Cestas"
- },
- fr:{
-  level:"Niveau",score:"Score",target:"Objectif",wallet:"Pièces",
-  start:"Commencer",shop:"Boutique",gameover:"Fin du jeu!",
-  missed:"Tu as raté une pièce!",restart:"Recommencer",
-  quiz:"Quiz du niveau",correct:"Bonne réponse!",
-  wrong:"Mauvaise réponse!",answer:"Bonne réponse:",
-  reward:"Reward: +5 Coins",next:"Niveau suivant",
-  final:"Bravo! Tu as terminé les 100 niveaux!",
-  buy:"Acheter",owned:"Acheté",selected:"Sélectionné",
-  insufficient:"Pas assez de pièces!",close:"Fermer",
-  quizintro:"Réponds correctement pour gagner 5 pièces!",
-  skins:"Paniers"
- },
- ar:{
-  level:"المستوى",score:"النقاط",target:"الهدف",wallet:"العملات",
-  start:"ابدأ اللعبة",shop:"المتجر",gameover:"انتهت اللعبة!",
-  missed:"لقد فاتتك عملة!",restart:"إعادة",
-  quiz:"اختبار المستوى",correct:"إجابة صحيحة!",
-  wrong:"إجابة خاطئة!",answer:"الإجابة الصحيحة:",
-  reward:"Reward: +5 Coins",next:"المستوى التالي",
-  final:"تهانينا! أكملت جميع المستويات!",
-  buy:"شراء",owned:"تم الشراء",selected:"محدد",
-  insufficient:"لا توجد عملات كافية!",close:"إغلاق",
-  quizintro:"أجب بشكل صحيح لتحصل على 5 عملات!",
-  skins:"السلال"
- },
- ja:{
-  level:"レベル",score:"スコア",target:"目標",wallet:"コイン",
-  start:"ゲーム開始",shop:"ショップ",gameover:"ゲームオーバー!",
-  missed:"コインを逃しました!",restart:"再開",
-  quiz:"レベルクイズ",correct:"正解!",
-  wrong:"不正解!",answer:"正解:",
-  reward:"Reward: +5 Coins",next:"次のレベル",
-  final:"おめでとう! 100レベルをクリア!",
-  buy:"購入",owned:"購入済み",selected:"選択中",
-  insufficient:"コインが足りません!",close:"閉じる",
-  quizintro:"正解して5ボーナスコインを獲得!",
-  skins:"バスケット"
- }
+/* ---------- Languages ---------- */
+const I18N={
+English:{welcome:"Welcome to Coin Quest!",catch:"Catch the falling coins, solve the quiz and finish 100 levels!",start:"▶ NEW GAME",cont:"▶ CONTINUE",shop:"🛒 SHOP",close:"CLOSE SHOP",level:"Level",score:"Score",coins:"Coins",lives:"Lives",quest:"Quest",solve:"Solve",correct:"Correct! +10 coins",wrong:"Wrong!",answer:"Answer",next:"NEXT LEVEL",over:"GAME OVER! You missed too many coins.",retry:"TRY AGAIN",done:"You completed all 100 levels!",poor:"Not enough coins!",press:"Press Start to play!"},
+Bangla:{welcome:"Coin Quest-এ স্বাগতম!",catch:"কয়েন ধরো, কুইজ সমাধান করো, ১০০ লেভেল শেষ করো!",start:"▶ নতুন গেম",cont:"▶ চালিয়ে যাও",shop:"🛒 দোকান",close:"দোকান বন্ধ",level:"লেভেল",score:"স্কোর",coins:"কয়েন",lives:"প্রাণ",quest:"কুইজ",solve:"সমাধান করো",correct:"সঠিক! +10 কয়েন",wrong:"ভুল!",answer:"উত্তর",next:"পরের লেভেল",over:"গেম ওভার! অনেক কয়েন মিস হয়েছে।",retry:"আবার চেষ্টা",done:"তুমি ১০০ লেভেল শেষ করেছ!",poor:"কয়েন কম!",press:"শুরু চাপো!"},
+Hindi:{welcome:"Coin Quest में स्वागत है!",catch:"सिक्के पकड़ो, क्विज़ हल करो, 100 स्तर पूरे करो!",start:"▶ नया गेम",cont:"▶ जारी रखो",shop:"🛒 दुकान",close:"दुकान बंद",level:"स्तर",score:"स्कोर",coins:"सिक्के",lives:"जीवन",quest:"क्विज़",solve:"हल करो",correct:"सही! +10 सिक्के",wrong:"गलत!",answer:"जवाब",next:"अगला स्तर",over:"गेम खत्म! बहुत सिक्के छूट गए।",retry:"फिर कोशिश करो",done:"तुमने 100 स्तर पूरे किए!",poor:"सिक्के कम हैं!",press:"शुरू दबाओ!"},
+Spanish:{welcome:"¡Bienvenido a Coin Quest!",catch:"¡Atrapa monedas, resuelve el quiz y completa 100 niveles!",start:"▶ NUEVO JUEGO",cont:"▶ CONTINUAR",shop:"🛒 TIENDA",close:"CERRAR",level:"Nivel",score:"Puntos",coins:"Monedas",lives:"Vidas",quest:"Misión",solve:"Resuelve",correct:"¡Correcto! +10 monedas",wrong:"¡Incorrecto!",answer:"Respuesta",next:"SIGUIENTE NIVEL",over:"¡Juego terminado!",retry:"REINTENTAR",done:"¡Completaste los 100 niveles!",poor:"¡Monedas insuficientes!",press:"¡Pulsa Iniciar!"},
+French:{welcome:"Bienvenue dans Coin Quest !",catch:"Attrape les pièces, résous le quiz, termine 100 niveaux !",start:"▶ NOUVELLE PARTIE",cont:"▶ CONTINUER",shop:"🛒 BOUTIQUE",close:"FERMER",level:"Niveau",score:"Score",coins:"Pièces",lives:"Vies",quest:"Quête",solve:"Résous",correct:"Bravo ! +10 pièces",wrong:"Faux !",answer:"Réponse",next:"NIVEAU SUIVANT",over:"PARTIE TERMINÉE !",retry:"RÉESSAYER",done:"100 niveaux terminés !",poor:"Pas assez de pièces !",press:"Appuie sur Commencer !"},
+Arabic:{welcome:"مرحبًا بك في Coin Quest!",catch:"اجمع العملات وحل الاختبار وأكمل 100 مستوى!",start:"▶ لعبة جديدة",cont:"▶ متابعة",shop:"🛒 المتجر",close:"إغلاق",level:"المستوى",score:"النقاط",coins:"العملات",lives:"الأرواح",quest:"المهمة",solve:"حل",correct:"صحيح! +10 عملات",wrong:"خطأ!",answer:"الإجابة",next:"المستوى التالي",over:"انتهت اللعبة!",retry:"حاول مرة أخرى",done:"أكملت 100 مستوى!",poor:"العملات غير كافية!",press:"اضغط ابدأ!"},
+Japanese:{welcome:"Coin Questへようこそ!",catch:"コインを集めてクイズを解き、100レベルをクリア!",start:"▶ 新しいゲーム",cont:"▶ つづき",shop:"🛒 ショップ",close:"閉じる",level:"レベル",score:"スコア",coins:"コイン",lives:"ライフ",quest:"クエスト",solve:"計算",correct:"正解! +10コイン",wrong:"不正解!",answer:"答え",next:"次のレベル",over:"ゲームオーバー!",retry:"もう一度",done:"100レベルクリア!",poor:"コインが足りません!",press:"スタートを押してね!"}
 };
+let lang="English";
+const T=k=>(I18N[lang]&&I18N[lang][k])||I18N.English[k];
 
-let lang="en";
-function T(key){return translations[lang][key]||translations.en[key]||key;}
-
-function changeLanguage(){
- lang=document.getElementById("language").value;
- updateUI();
-}
-
-/* =========================
-   GAME VARIABLES
-========================= */
-
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-const basket={
- x:210,y:420,w:65,h:28,speed:7
-};
-
-let level=1;
-let score=0;
-let wallet=0;
-let target=12;
-
-let coins=[];
-let running=false;
-let gameState="idle";
-
-let lastCoinTime=0;
-const COIN_INTERVAL=2000;
-const COIN_SPEED=3;
-
-let leftPressed=false;
-let rightPressed=false;
-
-let animationId=null;
+/* ---------- Save (optional, safe) ---------- */
+let wallet=0,owned=[0],selectedSkin=0,maxLevel=1;
+function save(){try{localStorage.setItem("coinquest",JSON.stringify({wallet,owned,selectedSkin,maxLevel,lang}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("coinquest")||"null");if(d){wallet=d.wallet|0;owned=d.owned||[0];selectedSkin=d.selectedSkin|0;maxLevel=d.maxLevel||1;if(I18N[d.lang])lang=d.lang}}catch(e){}}
 
 const skins=[
- {name:"Classic",color:"#ffca28",price:0},
- {name:"Blue",color:"#42a5f5",price:20},
- {name:"Green",color:"#66bb6a",price:40},
- {name:"Purple",color:"#ab47bc",price:70},
- {name:"Red",color:"#ef5350",price:100},
- {name:"Silver",color:"#cfd8dc",price:150},
- {name:"Gold",color:"#ffd700",price:250}
+{name:"Blue",color:"#4da6ff",price:0},{name:"Red",color:"#ff5252",price:20},{name:"Green",color:"#55ef75",price:40},
+{name:"Purple",color:"#bb77ff",price:60},{name:"Gold",color:"#ffd43b",price:100},{name:"Pink",color:"#ff80ab",price:150},{name:"White",color:"#ffffff",price:200}
 ];
 
-let ownedSkins=[0];
-let selectedSkin=0;
-
-/* =========================
-   UI
-========================= */
-
-function updateUI(){
- document.getElementById("levelText").textContent=
- T("level")+": "+level;
-
- document.getElementById("scoreText").textContent=
- T("score")+": "+score;
-
- document.getElementById("targetText").textContent=
- T("target")+": "+target;
-
- document.getElementById("walletText").textContent=
- T("wallet")+": "+wallet;
+/* ---------- 100 unique quizzes (fixed per level) ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+function gen(lv,seed){
+ const r=rng(seed),g=Math.ceil(lv/10),k=(lv-1)%10;let a,b,c,d,n;
+ switch(g){
+ case 1:a=R(r,10+k*5,30+k*8);b=R(r,10,60);return{q:a+" + "+b,ans:a+b};
+ case 2:a=R(r,60+k*10,140+k*10);b=R(r,10,59);return{q:a+" − "+b,ans:a-b};
+ case 3:a=R(r,6+k,12+k);b=R(r,6,15);return{q:a+" × "+b,ans:a*b};
+ case 4:b=R(r,3,12);n=R(r,5+k,20+k*2);return{q:(b*n)+" ÷ "+b,ans:n};
+ case 5:n=11+k;return{q:n+"² (square)",ans:n*n};
+ case 6:a=R(r,10,90);n=R(r,5,60)+k;return{q:"x + "+a+" = "+(a+n)+",  x = ?",ans:n};
+ case 7:{const p=[10,15,20,25,30,40,50,60,75,80][k];b=R(r,2,20)*20;return{q:p+"% of "+b,ans:b*p/100}}
+ case 8:a=R(r,6,15);b=R(r,6,19);c=R(r,10,99);return{q:a+" × "+b+" + "+c,ans:a*b+c};
+ case 9:n=21+k;return{q:"√"+(n*n),ans:n};
+ default:a=R(r,11,25);b=R(r,6,15);c=R(r,5,12);d=R(r,5,12);return{q:a+" × "+b+" − "+c+" × "+d,ans:a*b-c*d};
+ }
+}
+const QUIZ=[],used=new Set();
+for(let lv=1;lv<=MAXLV;lv++){
+ let item,t=0;
+ do{item=gen(lv,lv*9973+t*131);t++}while(used.has(item.q)&&t<50);
+ used.add(item.q);
+ const r=rng(lv*7+3),span=Math.max(4,Math.ceil(item.ans*0.12)),opts=new Set([item.ans]);
+ let guard=0;
+ while(opts.size<4&&guard++<200){const o=item.ans+R(r,-span,span);if(o>0&&o!==item.ans)opts.add(o)}
+ let x=1;while(opts.size<4){opts.add(item.ans+x++)}
+ QUIZ.push({q:item.q,ans:item.ans,opts:[...opts]});
 }
 
-/* =========================
-   COIN SPAWN
-========================= */
+/* ---------- Game state ---------- */
+let level=1,score=0,target=10,lives=3,coins=[],spawned=0;
+let state="menu"; // menu | play | quiz | over | shop
+let resumeAfterShop=false,raf=0,last=0,lastSpawn=0;
+const basket={x:200,y:440,w:80,h:22};
+const held={l:false,r:false};
 
-function spawnCoin(){
- coins.push({
-  x:Math.random()*(canvas.width-30)+15,
-  y:-20,
-  r:12
- });
+const targetFor=lv=>8+Math.floor(lv/2);
+const speedFor=lv=>Math.min(1.5+lv*0.1,9);
+const gapFor=lv=>Math.max(550,1500-lv*9);
+
+function updateStats(){
+ $("stats").textContent=T("level")+": "+level+" | "+T("score")+": "+score+"/"+target+" | "+T("coins")+": "+wallet+" | "+T("lives")+": "+"❤".repeat(Math.max(lives,0));
+}
+function applyLang(){
+ $("welcome").textContent=T("welcome");$("catch").textContent=T("catch");
+ $("startBtn").textContent=T("start");$("contBtn").textContent=T("cont")+" ("+maxLevel+")";
+ $("shopTop").textContent=T("shop");$("closeBtn").textContent=T("close");$("shopTitle").textContent=T("shop");
+ $("nextBtn").textContent=T("next");
+ $("wallet").textContent=T("coins")+": "+wallet;
+ if(state==="menu")$("msg").textContent=T("press");
+ if(state==="over")$("msg").textContent=T("over");
+ updateStats();
+ if(state==="quiz")renderQuiz();
+ if(!$("shopBox").classList.contains("hide"))renderShop();
 }
 
-/* =========================
-   DRAW
-========================= */
+/* ---------- Loop (single rAF id) ---------- */
+function startLoop(){cancelAnimationFrame(raf);last=0;state="play";raf=requestAnimationFrame(loop)}
+function stopLoop(){cancelAnimationFrame(raf)}
+function spawnCoin(){coins.push({x:Math.random()*430+25,y:-15,r:13});spawned++}
+
+function loop(t){
+ if(state!=="play")return;
+ if(!last){last=t;lastSpawn=t}
+ const dt=Math.min((t-last)/16.67,3);last=t;
+ if(t-lastSpawn>=gapFor(level)){spawnCoin();lastSpawn=t}
+ if(held.l)moveBasket(-7*dt);
+ if(held.r)moveBasket(7*dt);
+ const sp=speedFor(level)*dt;
+ for(let i=coins.length-1;i>=0;i--){
+  const c=coins[i];c.y+=sp;
+  if(c.y+c.r>=basket.y&&c.y-c.r<=basket.y+basket.h&&c.x+c.r>=basket.x&&c.x-c.r<=basket.x+basket.w){
+   coins.splice(i,1);score++;updateStats();
+   if(score>=target){finishLevel();return}
+  }else if(c.y-c.r>480){
+   coins.splice(i,1);lives--;updateStats();
+   if(lives<=0){gameOver();return}
+  }
+ }
+ draw();
+ raf=requestAnimationFrame(loop);
+}
 
 function draw(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
-
- /* Background */
- ctx.fillStyle="#182c46";
- ctx.fillRect(0,0,480,480);
-
- /* Ground */
- ctx.fillStyle="#334b68";
- ctx.fillRect(0,455,480,25);
-
- /* Coins */
- for(const coin of coins){
-  ctx.beginPath();
-  ctx.arc(coin.x,coin.y,coin.r,0,Math.PI*2);
-  ctx.fillStyle="#ffcc33";
-  ctx.fill();
-  ctx.strokeStyle="#fff2a6";
-  ctx.lineWidth=3;
-  ctx.stroke();
-
-  ctx.fillStyle="#9b6b00";
-  ctx.font="bold 14px Arial";
-  ctx.textAlign="center";
-  ctx.fillText("$",coin.x,coin.y+5);
- }
-
- /* Basket */
- const skin=skins[selectedSkin];
-
- ctx.fillStyle=skin.color;
- ctx.beginPath();
- ctx.moveTo(basket.x,basket.y);
- ctx.lineTo(basket.x+basket.w,basket.y);
- ctx.lineTo(basket.x+basket.w-8,basket.y+basket.h);
- ctx.lineTo(basket.x+8,basket.y+basket.h);
- ctx.closePath();
- ctx.fill();
-
- ctx.strokeStyle="#ffffff";
- ctx.lineWidth=2;
- ctx.stroke();
+ ctx.clearRect(0,0,480,480);
+ coins.forEach(c=>{
+  ctx.beginPath();ctx.fillStyle="#ffd43b";ctx.shadowColor="#ffcc00";ctx.shadowBlur=10;
+  ctx.arc(c.x,c.y,c.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle="#c99700";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText("$",c.x,c.y+5);
+ });
+ ctx.fillStyle=skins[selectedSkin].color;
+ ctx.fillRect(basket.x,basket.y,basket.w,basket.h);
+ ctx.fillRect(basket.x+10,basket.y-8,basket.w-20,8);
 }
 
-/* =========================
-   GAME LOOP
-========================= */
+function moveBasket(d){basket.x=Math.max(0,Math.min(480-basket.w,basket.x+d))}
 
-function loop(){
- if(!running)return;
-
- const now=Date.now();
-
- /* Every 2 seconds spawn one coin */
- if(now-lastCoinTime>=COIN_INTERVAL){
-  spawnCoin();
-  lastCoinTime=now;
- }
-
- /* Basket movement */
- if(leftPressed)basket.x-=basket.speed;
- if(rightPressed)basket.x+=basket.speed;
-
- basket.x=Math.max(0,Math.min(
- canvas.width-basket.w,basket.x
- ));
-
- /* Coins */
- for(let i=coins.length-1;i>=0;i--){
-  const coin=coins[i];
-  coin.y+=COIN_SPEED;
-
-  /* Catch */
-  if(
-   coin.y+coin.r>=basket.y &&
-   coin.y-coin.r<=basket.y+basket.h &&
-   coin.x>=basket.x &&
-   coin.x<=basket.x+basket.w
-  ){
-   coins.splice(i,1);
-   score++;
-   wallet++;
-   updateUI();
-
-   if(score>=target){
-    finishLevel();
-    return;
-   }
-   continue;
-  }
-
-  /* Missed coin = Game Over */
-  if(coin.y-coin.r>canvas.height){
-   gameOver();
-   return;
-  }
- }
-
- draw();
- animationId=requestAnimationFrame(loop);
+/* ---------- Flow ---------- */
+function beginLevel(){
+ score=0;target=targetFor(level);lives=3;coins=[];spawned=0;
+ basket.x=200;
+ $("quizBox").classList.add("hide");$("msg").textContent="";
+ updateStats();spawnCoin();draw();startLoop();
 }
-
-/* =========================
-   START / RESTART
-========================= */
-
-function startGame(){
- hidePanel();
-
- level=1;
- score=0;
- target=12;
- coins=[];
- basket.x=210;
-
- running=true;
- gameState="playing";
- lastCoinTime=Date.now();
-
- spawnCoin();
- updateUI();
-
- if(animationId)cancelAnimationFrame(animationId);
- loop();
+function newGame(from){
+ level=from;$("entry").classList.add("hide");closeShopUI();beginLevel();
 }
-
-/* =========================
-   GAME OVER
-========================= */
-
-function gameOver(){
- running=false;
- gameState="gameover";
-
- if(animationId)cancelAnimationFrame(animationId);
-
- showPanel(
-  T("gameover"),
-  "<p>"+T("missed")+"</p>"+
-  "<button onclick='startGame()'>"+T("restart")+"</button>"
- );
-}
-
-/* =========================
-   LEVEL COMPLETE
-========================= */
-
 function finishLevel(){
- running=false;
- gameState="quiz";
- coins=[];
-
- if(animationId)cancelAnimationFrame(animationId);
-
- draw();
- showQuiz();
+ stopLoop();state="quiz";coins=[];draw();
+ wallet+=5;save();updateStats();showQuiz();
+}
+function gameOver(){
+ stopLoop();state="over";coins=[];draw();
+ $("msg").textContent=T("over");
+ $("entry").classList.remove("hide");
+ $("startBtn").textContent=T("retry");
+ $("contBtn").classList.add("hide");
+ $("startBtn").onclick=()=>newGame(level);
 }
 
-/* =========================
-   QUIZ GENERATOR
-   100 LEVELS
-========================= */
-
-function makeQuestion(L){
- const tier=Math.floor((L-1)/20);
- const type=(L-1)%8;
-
- let a,b,c,question,answer;
-
- switch(type){
-
- case 0:
-  a=L+3+tier*5;
-  b=L+7+tier*8;
-  answer=a+b;
-  question=a+" + "+b+" = ?";
-  break;
-
- case 1:
-  a=L*2+5+tier*3;
-  b=L+2+tier*2;
-  answer=a-b;
-  question=a+" - "+b+" = ?";
-  break;
-
- case 2:
-  a=L+2+tier*2;
-  b=3+tier;
-  answer=a*b;
-  question=a+" × "+b+" = ?";
-  break;
-
- case 3:
-  b=2+tier;
-  a=b*(L+4+tier);
-  answer=a/b;
-  question=a+" ÷ "+b+" = ?";
-  break;
-
- case 4:
-  a=L+5+tier*4;
-  b=2+tier;
-  answer=a+b*2;
-  question=a+" + "+b+" × 2 = ?";
-  break;
-
- case 5:
-  a=L+8+tier*3;
-  b=2+tier;
-  answer=a*b-b;
-  question=a+" × "+b+" - "+b+" = ?";
-  break;
-
- case 6:
-  a=L+4+tier*5;
-  b=3+tier;
-  answer=a*2+b;
-  question=a+" × 2 + "+b+" = ?";
-  break;
-
- default:
-  a=L+6+tier*4;
-  b=4+tier;
-  answer=a+b*3;
-  question=a+" + "+b+" × 3 = ?";
-  break;
- }
-
- return {question,answer};
-}
-
-/* =========================
-   QUIZ UI
-========================= */
-
-let currentQuiz=null;
-let quizLocked=false;
-
-function showQuiz(){
- currentQuiz=makeQuestion(level);
- quizLocked=false;
-
- const correct=currentQuiz.answer;
-
- let options=new Set([correct]);
-
- while(options.size<4){
-  const variation=Math.floor(Math.random()*(
-   Math.max(10,correct*.35+10)
-  ));
-
-  let wrong=correct+variation+
-   (Math.random()<.5?-1:1);
-
-  if(wrong>=0&&wrong!==correct){
-   options.add(wrong);
-  }
- }
-
- let arr=[...options];
- arr.sort(()=>Math.random()-.5);
-
- let correctIndex=arr.indexOf(correct);
-
- let html=
- "<p>"+T("quizintro")+"</p>"+
- "<h3>"+currentQuiz.question+"</h3>"+
- "<div id='quizOptions'>";
-
- arr.forEach((value,index)=>{
-  html+="<button onclick='answerQuiz("+index+")'>"+
-  value+"</button>";
+/* ---------- Quiz ---------- */
+let quizDone=false;
+function showQuiz(){quizDone=false;$("quizBox").classList.remove("hide");$("nextBtn").classList.add("hide");$("qres").textContent="";renderQuiz()}
+function renderQuiz(){
+ const q=QUIZ[level-1];
+ $("quizTitle").textContent=T("quest")+" "+level+"/"+MAXLV;
+ $("question").textContent=T("solve")+": "+q.q+" = ?";
+ $("nextBtn").textContent=T("next");
+ if(quizDone)return;
+ const box=$("answers");box.innerHTML="";
+ [...q.opts].sort(()=>Math.random()-.5).forEach(n=>{
+  const b=document.createElement("button");b.textContent=n;
+  b.onclick=()=>{
+   quizDone=true;box.innerHTML="";
+   if(n===q.ans){wallet+=10;$("qres").style.color="var(--ok)";$("qres").textContent=T("correct")}
+   else{$("qres").style.color="var(--bad)";$("qres").textContent=T("wrong")+" "+T("answer")+": "+q.ans}
+   if(level>=MAXLV){$("msg").textContent=T("done");$("nextBtn").classList.add("hide");
+    $("entry").classList.remove("hide");$("startBtn").textContent=T("start");$("startBtn").onclick=()=>newGame(1);
+    maxLevel=MAXLV;state="menu"}
+   else{$("nextBtn").classList.remove("hide");maxLevel=Math.max(maxLevel,level+1)}
+   save();updateStats();
+  };
+  box.appendChild(b);
  });
-
- html+="</div><div id='feedback'></div>";
-
- showPanel(T("quiz"),html);
-
- window.quizOptions=arr;
- window.quizCorrectIndex=correctIndex;
 }
+$("nextBtn").onclick=()=>{level++;beginLevel()};
 
-function answerQuiz(index){
- if(quizLocked)return;
- quizLocked=true;
-
- const feedback=document.getElementById("feedback");
- const options=document.getElementById("quizOptions");
-
- options.querySelectorAll("button").forEach(b=>{
-  b.disabled=true;
- });
-
- if(index===window.quizCorrectIndex){
-  wallet+=5;
-
-  feedback.innerHTML=
-   "<div style='color:#66bb6a'>"+
-   T("correct")+"</div><p>"+T("reward")+"</p>";
-
- }else{
-  feedback.innerHTML=
-   "<div style='color:#ef5350'>"+
-   T("wrong")+"</div><p>"+
-   T("answer")+" "+currentQuiz.answer+"</p>";
- }
-
- updateUI();
-
- const nextButton=document.createElement("button");
- nextButton.textContent=T("next");
- nextButton.style.marginTop="15px";
- nextButton.onclick=nextLevel;
-
- feedback.appendChild(nextButton);
-}
-
-/* =========================
-   NEXT LEVEL
-========================= */
-
-function nextLevel(){
- hidePanel();
-
- if(level>=100){
-  gameState="finished";
-
-  showPanel(
-   T("final"),
-   "<button onclick='startGame()'>"+
-   T("restart")+"</button>"
-  );
-  return;
- }
-
- level++;
- score=0;
- target=10+level*2;
- coins=[];
- basket.x=210;
-
- running=true;
- gameState="playing";
- lastCoinTime=Date.now();
-
- spawnCoin();
- updateUI();
-
- if(animationId)cancelAnimationFrame(animationId);
- loop();
-}
-
-/* =========================
-   SHOP
-========================= */
-
+/* ---------- Shop ---------- */
 function openShop(){
- running=false;
-
- if(animationId)cancelAnimationFrame(animationId);
-
- let html="<h3>"+T("skins")+"</h3>"+
- "<div id='shopItems'>";
-
- skins.forEach((skin,index)=>{
-  let status="";
-
-  if(ownedSkins.includes(index)){
-   status=index===selectedSkin?
-    T("selected"):T("owned");
-
-   html+="<button onclick='selectSkin("+index+")'>"+
-   skin.name+" - "+status+"</button>";
-
-  }else{
-   html+="<button onclick='buySkin("+index+")'>"+
-   skin.name+" - "+skin.price+" Coins</button>";
-  }
- });
-
- html+="</div>"+
- "<button onclick='closeShop()'>"+T("close")+"</button>";
-
- showPanel(T("shop"),html);
- gameState="shop";
+ resumeAfterShop=(state==="play");
+ if(resumeAfterShop){stopLoop();state="shop"}
+ $("shopBox").classList.remove("hide");$("shopMsg").textContent="";renderShop();
 }
-
-function buySkin(index){
- if(ownedSkins.includes(index)){
-  selectSkin(index);
-  return;
- }
-
- if(wallet<skins[index].price){
-  alert(T("insufficient"));
-  return;
- }
-
- wallet-=skins[index].price;
- ownedSkins.push(index);
- selectedSkin=index;
-
- updateUI();
- openShop();
-}
-
-function selectSkin(index){
- if(!ownedSkins.includes(index))return;
-
- selectedSkin=index;
- draw();
- openShop();
-}
-
+function closeShopUI(){$("shopBox").classList.add("hide")}
 function closeShop(){
- hidePanel();
-
- if(gameState==="playing"){
-  running=true;
-  loop();
- }else{
-  gameState="idle";
-  draw();
- }
+ closeShopUI();
+ if(resumeAfterShop){resumeAfterShop=false;startLoop()}
 }
-
-/* =========================
-   PANEL
-========================= */
-
-function showPanel(title,content){
- document.getElementById("panelTitle").textContent=title;
- document.getElementById("panelContent").innerHTML=content;
- document.getElementById("panel").classList.remove("hidden");
+function renderShop(){
+ $("wallet").textContent=T("coins")+": "+wallet;
+ const box=$("shopItems");box.innerHTML="";
+ skins.forEach((s,i)=>{
+  const b=document.createElement("button");
+  if(owned.includes(i)){
+   b.textContent=s.name+(selectedSkin===i?" ✓":"");
+   b.onclick=()=>{selectedSkin=i;save();renderShop();draw()};
+  }else{
+   b.textContent=s.name+" – "+s.price+" "+T("coins");
+   b.onclick=()=>{
+    if(wallet>=s.price){wallet-=s.price;owned.push(i);selectedSkin=i;save();$("shopMsg").textContent="";renderShop();updateStats();draw()}
+    else $("shopMsg").textContent=T("poor");
+   };
+  }
+  b.style.borderLeft="14px solid "+s.color;
+  box.appendChild(b);
+ });
 }
+$("shopTop").onclick=()=>{ $("shopBox").classList.contains("hide")?openShop():closeShop() };
+$("closeBtn").onclick=closeShop;
 
-function hidePanel(){
- document.getElementById("panel").classList.add("hidden");
+/* ---------- Controls ---------- */
+function hold(id,key){
+ const b=$(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();held[key]=true});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>held[key]=false));
 }
-
-/* =========================
-   KEYBOARD
-========================= */
-
+hold("left","l");hold("right","r");
 document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"){
-  leftPressed=true;
-  e.preventDefault();
- }
- if(e.key==="ArrowRight"){
-  rightPressed=true;
-  e.preventDefault();
- }
+ if(e.key==="ArrowLeft"){held.l=true;if(state!=="play")moveBasket(-25)}
+ if(e.key==="ArrowRight"){held.r=true;if(state!=="play")moveBasket(25)}
 });
-
-document.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft")leftPressed=false;
- if(e.key==="ArrowRight")rightPressed=false;
-});
-
-/* =========================
-   TOUCH BUTTONS
-========================= */
-
-function setupControlButton(id,direction){
- const btn=document.getElementById(id);
-
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-
-  if(direction==="left")leftPressed=true;
-  if(direction==="right")rightPressed=true;
- });
-
- btn.addEventListener("pointerup",()=>{
-  if(direction==="left")leftPressed=false;
-  if(direction==="right")rightPressed=false;
- });
-
- btn.addEventListener("pointerleave",()=>{
-  if(direction==="left")leftPressed=false;
-  if(direction==="right")rightPressed=false;
- });
-
- btn.addEventListener("pointercancel",()=>{
-  leftPressed=false;
-  rightPressed=false;
- });
-}
-
-setupControlButton("leftBtn","left");
-setupControlButton("rightBtn","right");
-
-/* =========================
-   MOUSE / TOUCH CANVAS
-========================= */
-
-canvas.addEventListener("pointermove",e=>{
- if(!running)return;
-
+document.addEventListener("keyup",e=>{if(e.key==="ArrowLeft")held.l=false;if(e.key==="ArrowRight")held.r=false});
+function dragTo(e){
  const rect=canvas.getBoundingClientRect();
+ basket.x=Math.max(0,Math.min(480-basket.w,(e.clientX-rect.left)*480/rect.width-basket.w/2));
+}
+canvas.addEventListener("pointerdown",dragTo);
+canvas.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")dragTo(e)});
 
- const x=(e.clientX-rect.left)*(canvas.width/rect.width);
-
- basket.x=x-basket.w/2;
- basket.x=Math.max(0,Math.min(
- canvas.width-basket.w,basket.x
- ));
-});
-
-/* =========================
-   INIT
-========================= */
-
-target=12;
-updateUI();
-draw();
+/* ---------- Setup ---------- */
+Object.keys(I18N).forEach(l=>{const o=document.createElement("option");o.value=l;o.textContent=l;$("lang").appendChild(o)});
+$("lang").onchange=()=>{lang=$("lang").value;save();applyLang()};
+$("startBtn").onclick=()=>newGame(1);
+$("contBtn").onclick=()=>newGame(maxLevel);
+load();
+$("lang").value=lang;
+if(maxLevel>1)$("contBtn").classList.remove("hide");
+applyLang();draw();
 </script>
 </body>
- </html>
+</html>
+
  
